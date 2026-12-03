@@ -17,6 +17,7 @@ Each page is one file in `src/pages/`. The menu, the page head and the footer ar
 | `src/pages/team.astro` | Team (the list comes from `public/team.json`) |
 | `src/pages/news.astro` | News |
 | `src/pages/contact.astro` | Contact |
+| `src/pages/publications.astro` | Publications (the list comes from the publications Sheet, see below) |
 | `src/layouts/Layout.astro` | Head, menu and footer for all pages |
 | `public/styles.css` | Colors, fonts and layout for all pages |
 | `public/images/` | Images |
@@ -121,6 +122,16 @@ A pull request (PR) is a proposed change. Nothing goes live until someone merges
 5. When you are happy, click **Merge pull request**, then **Confirm merge**.
 
 To undo a merged PR, open it and click **Revert**. GitHub creates a new PR that undoes the change.
+
+## How to update the Publications page
+
+The Publications page updates by itself from the Sheet "Space Array: publications".
+
+1. A member submits a DOI with the publications form (linked from the Publications page). The reply arrives on the Submissions tab of the Sheet.
+2. Set Status to "Approved". The Website tab then lists its DOI.
+3. The next time the site builds, it looks up the title, authors, journal and year on doi.org and adds the paper to the page, newest first. To update it at once, open the **Actions** tab, select "Deploy site to GitHub Pages", and click **Run workflow**.
+
+How it works: the deploy workflow runs `tools/publications_from_sheet.py` before each build. It reads the Website tab (published to the web as CSV, with DOIs only) and writes `data/publications.json`. A paper already in that file is not looked up again. If the Sheet cannot be read, the site keeps the file in the repository. To fix a detail that doi.org gives wrong, edit that entry in `data/publications.json` and commit it.
 
 ## If the site does not update after a merge
 

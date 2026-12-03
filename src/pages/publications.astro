@@ -1,0 +1,54 @@
+---
+import Layout from "../layouts/Layout.astro";
+// The list comes from the publications Sheet. tools/publications_from_sheet.py
+// writes this file before each build. Add papers through the form, not here.
+import publications from "../../data/publications.json";
+
+// The form where members submit a publication.
+const formUrl = "https://forms.gle/JfRVKa5TzY6qCAoL7";
+---
+<Layout title="Publications · Space Array" active="publications.html">
+
+<main>
+
+  <section class="hero">
+    <div class="kicker">Research</div>
+    <h1>Publications</h1>
+    <p class="lead">
+      Published papers by members of the Space Array Initiative.
+      Technical reports, presentations and proceedings are in the
+      <a href="https://zenodo.org/communities/spacearray/" target="_blank">Zenodo community</a>.
+    </p>
+  </section>
+
+  <section class="card">
+    {publications.length === 0 && <p>No publications are listed yet.</p>}
+    {publications.map((p) => (
+      <div class="person">
+        <h3><a href={p.url} target="_blank">{p.title}</a></h3>
+        <p class="role">{[p.venue, p.year].filter(Boolean).join(" · ")}</p>
+        <p>{p.authors}</p>
+      </div>
+    ))}
+  </section>
+
+  <section class="section two-col">
+    <div>
+      <h2>Add a publication</h2>
+      <p>
+        Members can submit a published paper with its DOI. The team checks
+        each submission before it appears here. The title, authors and
+        journal come from the DOI.
+      </p>
+    </div>
+    {formUrl && (
+      <aside class="card">
+        <h3>Submit a publication</h3>
+        <p><a href={formUrl} target="_blank">Open the publications form</a></p>
+      </aside>
+    )}
+  </section>
+
+</main>
+
+</Layout>
