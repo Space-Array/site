@@ -6,6 +6,12 @@
     "interests": "Stellar mass black holes, X-ray binaries, Radio Interferometry, Accretion and jet launching"
   },
   {
+    "name": "Lars Bååth",
+    "role": "",
+    "affiliation": "Halmstad University, Sweden",
+    "interests": "AGN jets and BH, interferometry"
+  },
+  {
     "name": "Anne-Kathrin Baczko",
     "role": "",
     "affiliation": "Chalmers University of Technology",
@@ -46,12 +52,6 @@
     "role": "",
     "affiliation": "Netherlands Institute for Radio Astronomy (ASTRON)",
     "interests": "Sustainability and ethics, field programmable gate arrays (FPGAs), communications, signal processing"
-  },
-  {
-    "name": "Lars Bååth",
-    "role": "",
-    "affiliation": "Halmstad University, Sweden",
-    "interests": "AGN jets and BH, interferometry"
   },
   {
     "name": "Guifré Molera Calvés",
@@ -168,6 +168,12 @@
     "interests": "AGN and black hole physics - magnetic fields – polarization - spectral lines (masers) - Interferometry (mm, VLBI) - Astronomy data acquisition"
   },
   {
+    "name": "José L. Gómez",
+    "role": "",
+    "affiliation": "Instituto de Astrofísica de Andalucía",
+    "interests": "Photon ring"
+  },
+  {
     "name": "Fabrizia Guglielmetti",
     "role": "",
     "affiliation": "ESO",
@@ -184,12 +190,6 @@
     "role": "",
     "affiliation": "Delft University of Technology, The Netherlands",
     "interests": "Spaceborne astrophysics, space VLBI (science, system design, instrumentation), multimessenger astronomy"
-  },
-  {
-    "name": "José L. Gómez",
-    "role": "",
-    "affiliation": "Instituto de Astrofísica de Andalucía",
-    "interests": "Photon ring"
   },
   {
     "name": "Daryl Haggard",
@@ -270,6 +270,12 @@
     "interests": "AGN, SMBH, jets"
   },
   {
+    "name": "Rasmus Maråk",
+    "role": "",
+    "affiliation": "Scaleout Systems",
+    "interests": "Mission Analysis, Simulations, Onboard AI, Science Applications."
+  },
+  {
     "name": "Benito Marcote",
     "role": "",
     "affiliation": "Joint Institute for VLBI ERIC",
@@ -280,12 +286,6 @@
     "role": "",
     "affiliation": "European Space Agency",
     "interests": "Orbital configuration, relative time-positioning, syntonization/synchronization concepts, optical inter-satellite links, on-board correlator, frequency phase transfer and calibration techniques"
-  },
-  {
-    "name": "Rasmus Maråk",
-    "role": "",
-    "affiliation": "Scaleout Systems",
-    "interests": "Mission Analysis, Simulations, Onboard AI, Science Applications."
   },
   {
     "name": "Mar Mezcua",
@@ -330,6 +330,12 @@
     "interests": "Interferometry, Calibration, Analysis Techniques"
   },
   {
+    "name": "Jan Röder",
+    "role": "",
+    "affiliation": "IAA-CSIC",
+    "interests": "black hole astrophysics and relativistic jets"
+  },
+  {
     "name": "Freek Roelofs",
     "role": "",
     "affiliation": "Radboud University",
@@ -340,12 +346,6 @@
     "role": "",
     "affiliation": "INAF-Istituto di Radioastronomia",
     "interests": "Star formation, Masers, Galactic structure"
-  },
-  {
-    "name": "Jan Röder",
-    "role": "",
-    "affiliation": "IAA-CSIC",
-    "interests": "black hole astrophysics and relativistic jets"
   },
   {
     "name": "Saurabh Saurabh",

@@ -16,6 +16,7 @@ import csv
 import io
 import json
 import sys
+import unicodedata
 import urllib.request
 from pathlib import Path
 
@@ -28,6 +29,12 @@ COLUMNS = ["name", "role", "affiliation", "interests"]
 
 base_dir = Path(__file__).resolve().parent.parent
 output_file = base_dir / "public" / "team.json"
+
+
+def plain(text):
+    """Lowercase text without accents, for sorting only."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
 
 
 def keep_current(reason):
@@ -59,8 +66,9 @@ def main():
     if len(members) < len(current) // 2:
         keep_current(f"the Sheet has {len(members)} people and team.json has {len(current)}")
 
-    # Same order as tools/csv_to_json.py: by the last word of the name.
-    members.sort(key=lambda m: m["name"].split()[-1].lower())
+    # By the last word of the name, as in tools/csv_to_json.py. Accents are
+    # ignored, so Bååth sorts as Baath and Gómez as Gomez.
+    members.sort(key=lambda m: (plain(m["name"].split()[-1]), plain(m["name"])))
 
     output_file.write_text(json.dumps(members, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Wrote {len(members)} people to {output_file}")
