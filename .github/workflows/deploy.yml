@@ -32,6 +32,12 @@ jobs:
         uses: actions/configure-pages@v6.0.0
       - name: Install
         run: npm ci
+      - name: Keep the DOI lookups between builds
+        uses: actions/cache@v6.1.0
+        with:
+          path: .cache
+          key: doi-lookups-${{ github.run_id }}
+          restore-keys: doi-lookups-
       - name: Update the publications list from the Sheet
         run: python3 tools/publications_from_sheet.py
       - name: Build

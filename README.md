@@ -131,7 +131,7 @@ The Publications page updates by itself from the Sheet "Space Array: publication
 2. Set Status to "Approved". The Website tab then lists its DOI.
 3. The next time the site builds, it looks up the title, authors, journal and year on doi.org and adds the paper to the page, newest first. To update it at once, open the **Actions** tab, select "Deploy site to GitHub Pages", and click **Run workflow**.
 
-How it works: the deploy workflow runs `tools/publications_from_sheet.py` before each build. It reads the Website tab (published to the web as CSV, with DOIs only) and writes `data/publications.json`. A paper already in that file is not looked up again. If the Sheet cannot be read, the site keeps the file in the repository. To fix a detail that doi.org gives wrong, edit that entry in `data/publications.json` and commit it.
+How it works: the deploy workflow runs `tools/publications_from_sheet.py` before each build. It reads the Website tab (published to the web as CSV, with DOIs only) and writes `data/publications.json`. Each DOI is looked up once: the answers are kept between builds, so the build stays fast as the list grows. If the Sheet cannot be read, the site keeps the file in the repository. To fix a detail that doi.org gives wrong, edit that entry in `data/publications.json` and commit it.
 
 ## If the site does not update after a merge
 

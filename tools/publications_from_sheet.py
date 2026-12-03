@@ -9,8 +9,10 @@ published.
 
 For each DOI, the script asks doi.org for the title, authors, journal and
 date. doi.org answers for Crossref DOIs (most journals) and DataCite DOIs
-(arXiv, Zenodo). A publication that is already in data/publications.json is
-not looked up again.
+(arXiv, Zenodo). Each DOI is looked up once: the answers are kept in
+.cache/doi-lookups.json, which the deploy workflow saves between builds.
+A publication that is in data/publications.json in the repository is never
+looked up, so a detail corrected there by hand stays as it is.
 
 The deploy workflow runs this script before each build. If the Sheet cannot
 be read, the script keeps the data/publications.json in the repository.
@@ -32,6 +34,7 @@ SHEET_CSV_URL = (
 
 base_dir = Path(__file__).resolve().parent.parent
 output_file = base_dir / "data" / "publications.json"
+cache_file = base_dir / ".cache" / "doi-lookups.json"
 
 DOI_PATTERN = re.compile(r"^https?://(dx\.)?doi\.org/(10\.\S+/\S+)$", re.IGNORECASE)
 
@@ -108,16 +111,23 @@ def main():
     if len(current) >= 10 and len(dois) < len(current) // 2:
         keep_current(f"the Sheet has {len(dois)} publications and the file has {len(current)}")
 
+    # Earlier lookups from the cache, then the repository file on top of them.
+    known = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.exists() else {}
+    known.update(current)
+
     publications = []
     for doi in dois:
-        if doi in current:
-            publications.append(current[doi])
-            continue
-        try:
-            publications.append(look_up(doi))
-            print(f"Looked up {doi}")
-        except Exception as error:
-            print(f"Skipped {doi}: doi.org lookup failed ({error})")
+        if doi not in known:
+            try:
+                known[doi] = look_up(doi)
+                print(f"Looked up {doi}")
+            except Exception as error:
+                print(f"Skipped {doi}: doi.org lookup failed ({error})")
+                continue
+        publications.append(known[doi])
+
+    cache_file.parent.mkdir(exist_ok=True)
+    cache_file.write_text(json.dumps(known, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # Newest first.
     publications.sort(key=lambda p: p["date"], reverse=True)
