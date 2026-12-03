@@ -77,21 +77,23 @@ fetch("team.json")
       const affiliation = member.affiliation ? member.affiliation.trim() : "";
       const interests = member.interests ? member.interests.trim() : "";
 
-      let roleLine = "";
+      // The names and words come from a public form, so they are added
+      // as plain text (textContent), never as HTML.
+      const name = document.createElement("h3");
+      name.textContent = member.name;
+      div.appendChild(name);
 
-      if (role && affiliation) {
-        roleLine = `<p class="role">${role} · ${affiliation}</p>`;
-      } else if (role) {
-        roleLine = `<p class="role">${role}</p>`;
-      } else if (affiliation) {
-        roleLine = `<p class="role">${affiliation}</p>`;
+      const roleText = [role, affiliation].filter(Boolean).join(" · ");
+      if (roleText) {
+        const roleLine = document.createElement("p");
+        roleLine.className = "role";
+        roleLine.textContent = roleText;
+        div.appendChild(roleLine);
       }
 
-      div.innerHTML = `
-        <h3>${member.name}</h3>
-        ${roleLine}
-        <p>${interests}</p>
-      `;
+      const interestsLine = document.createElement("p");
+      interestsLine.textContent = interests;
+      div.appendChild(interestsLine);
 
       container.appendChild(div);
     });

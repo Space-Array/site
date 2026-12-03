@@ -30,6 +30,12 @@
     "interests": "Radio astronomy, VLBI, AGN, Solar physics, and space weather."
   },
   {
+    "name": "Will Binns",
+    "role": "",
+    "affiliation": "Mru Aerospace",
+    "interests": "Flight software, graceful degradation as hardware fails, node loss and replacement, long-lived autonomous systems"
+  },
+  {
     "name": "Marusa Bradac",
     "role": "",
     "affiliation": "University of Ljubljana, FMF",
