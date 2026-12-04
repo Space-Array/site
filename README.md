@@ -103,7 +103,7 @@ A news item with its own page shows a proper preview (title, summary and photo) 
 
 The Team page updates by itself from the Sheet "Space Array: sign-ups and contact".
 
-1. A person signs up with the form on the Contact page. Their row arrives on the Sign-ups tab with Status "Pending".
+1. A person signs up with the form on the Contact page. Their row arrives on the Sign-ups tab with an empty Status (yellow), waiting for your decision.
 2. Set Status to "Approved". The Website tab then lists them, if they agreed to be on the website.
 3. The site rebuilds once a day (06:00 UTC) and adds them to the Team page. To update it at once, open the **Actions** tab, select "Deploy site to GitHub Pages", and click **Run workflow**.
 
@@ -131,6 +131,8 @@ After each merge, GitHub builds the site. Open the **Actions** tab to see the bu
 
 - A green check means the build worked and the live site has the change.
 - A red X means the build failed. The live site does not change. It keeps the last version that built.
+
+The site also rebuilds once a day, to pick up new approved sign-ups. A failed daily run shows in the same place and is fixed the same way.
 
 To find the problem:
 
