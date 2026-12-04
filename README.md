@@ -14,7 +14,7 @@ Each page is one file in `src/pages/`. The menu, the page head and the footer ar
 | `src/pages/science.astro` | Science |
 | `src/pages/sharp.astro` | SHARP |
 | `src/pages/technology.astro` | Technology |
-| `src/pages/team.astro` | Team (the list comes from `public/team.json`) |
+| `src/pages/team.astro` | Team (the list comes from the sign-up Sheet, see below) |
 | `src/pages/news.astro` | News |
 | `src/pages/contact.astro` | Contact |
 | `src/layouts/Layout.astro` | Head, menu and footer for all pages |
@@ -99,16 +99,19 @@ A news item with its own page shows a proper preview (title, summary and photo) 
 4. On the News page, link the item's title to `news/my-news-item.html`.
 5. After the merge, share `https://spacearray.org/news/my-news-item.html`, not the News page.
 
-## How to update the team page
+## How to update the Team page
 
-The Team page reads `public/team.json`. The script `tools/csv_to_json.py` builds that file from the sign-up form responses.
+The Team page updates by itself from the Sheet "Space Array: sign-ups and contact".
 
-1. Export the form responses as a CSV file.
-2. Save it in the `data/` folder, with the same file name as the CSV that is there now.
-3. Run `python3 tools/csv_to_json.py`. It rewrites `public/team.json`, sorted by last name.
-4. Commit the new `public/team.json`.
+1. A person signs up with the form on the Contact page. Their row arrives on the Sign-ups tab with an empty Status (yellow), waiting for your decision.
+2. Set Status to "Approved". The Website tab then lists them, if they agreed to be on the website.
+3. The site rebuilds once a day (06:00 UTC) and adds them to the Team page. To update it at once, open the **Actions** tab, select "Deploy site to GitHub Pages", and click **Run workflow**.
 
-Do not edit `public/team.json` by hand. The script overwrites it the next time it runs.
+How it works: the deploy workflow runs `tools/team_from_sheet.py` before each build. The script reads the Website tab (published to the web as CSV, without emails or messages) and writes `public/team.json`, sorted by last name. If the Sheet cannot be read, the site keeps the `public/team.json` in the repository, so the Team page never goes empty.
+
+Do not edit `public/team.json` by hand. The next build overwrites it. The older script `tools/csv_to_json.py` (from the Microsoft Form export) is no longer needed.
+
+Note: GitHub turns off a daily schedule when a public repository has had no activity for 60 days. If that happens, turn it back on from the workflow's page in the **Actions** tab.
 
 ## How to review and merge a pull request
 
@@ -128,6 +131,8 @@ After each merge, GitHub builds the site. Open the **Actions** tab to see the bu
 
 - A green check means the build worked and the live site has the change.
 - A red X means the build failed. The live site does not change. It keeps the last version that built.
+
+The site also rebuilds once a day, to pick up new approved sign-ups. A failed daily run shows in the same place and is fixed the same way.
 
 To find the problem:
 

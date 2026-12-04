@@ -1,11 +1,14 @@
 # Builds the site with Astro and publishes it to GitHub Pages.
-# It runs on every push to main. It works only when the repository's
-# Pages setting "Source" is "GitHub Actions".
+# It runs on every push to main, once a day (to pick up new approved
+# sign-ups for the Team page), and when started by hand from the Actions tab.
+# It works only when the repository's Pages setting "Source" is "GitHub Actions".
 name: Deploy site to GitHub Pages
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -30,6 +33,8 @@ jobs:
           cache: npm
       - name: Set up Pages
         uses: actions/configure-pages@v6.0.0
+      - name: Update the team list from the Sheet
+        run: python3 tools/team_from_sheet.py
       - name: Install
         run: npm ci
       - name: Build
