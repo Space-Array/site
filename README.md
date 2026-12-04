@@ -99,7 +99,7 @@ A news item with its own page shows a proper preview (title, summary and photo) 
 4. On the News page, link the item's title to `news/my-news-item.html`.
 5. After the merge, share `https://spacearray.org/news/my-news-item.html`, not the News page.
 
-## How to update the team page
+## How to update the Team page
 
 The Team page updates by itself from the Sheet "Space Array: sign-ups and contact".
 
