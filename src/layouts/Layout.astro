@@ -31,6 +31,7 @@ const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
   <title>{title}</title>
   {description && <meta name="description" content={description}>}
   {pageUrl && <link rel="canonical" href={pageUrl}>}
