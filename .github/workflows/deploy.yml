@@ -37,6 +37,14 @@ jobs:
         run: python3 tools/team_from_sheet.py
       - name: Install
         run: npm ci
+      - name: Keep the DOI lookups between builds
+        uses: actions/cache@v6.1.0
+        with:
+          path: .cache
+          key: doi-lookups-${{ github.run_id }}
+          restore-keys: doi-lookups-
+      - name: Update the publications list from the Sheet
+        run: python3 tools/publications_from_sheet.py
       - name: Build
         run: npm run build
         env:

@@ -68,6 +68,7 @@ const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined
       <a class={active === "team.html" ? "active" : undefined} href={`${base}team.html`}>Team</a>
       <a class={active === "news.html" ? "active" : undefined} href={`${base}news.html`}>News</a>
       <a href="https://zenodo.org/communities/spacearray/" target="_blank">Documents</a>
+      <a class={active === "publications.html" ? "active" : undefined} href={`${base}publications.html`}>Publications</a>
       <a class={active === "contact.html" ? "active" : undefined} href={`${base}contact.html`}>Contact</a>
     </nav>
   </div>
