@@ -9,6 +9,8 @@
 }
 
 * { box-sizing: border-box; }
+/* The page color behind everything, so phones show no white when scrolling past the top or the end. */
+html { background-color: var(--bg); }
 body {
   margin: 0;
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -163,6 +165,13 @@ footer {
   .nav { align-items: flex-start; flex-direction: column; }
   nav a { margin: 0 0.8rem 0.5rem 0; display: inline-block; }
   .two-col { grid-template-columns: 1fr; }
+  /* Phones: a larger wordmark, and less empty space under the menu bar
+     and between the page title and the first block. */
+  .logo { font-size: 1.25rem; }
+  main { padding-top: 1.5rem; }
+  .hero { padding: 1.5rem 0 1rem; }
+  .hero + .section { margin-top: 1.5rem; padding-top: 0; }
+  .hero + .grid { margin-top: 1rem; }
 }
 
 .proposal-hero {
