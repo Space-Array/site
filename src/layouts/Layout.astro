@@ -4,8 +4,11 @@
 //
 // Pages in a subfolder (like news/) set base="../" so links still work.
 //
+// Every page gets its short address (for example https://spacearray.org/news)
+// as its canonical address. Old addresses ending in ".html" still open the
+// page, and the address bar then shows the short address.
+//
 // A page that people will share (like a news item) also sets:
-//   path        its address, for example "news/my-item.html"
 //   description one or two sentences, under 160 characters
 //   shareTitle  the title for link previews (without " · Space Array")
 //   image       the share image in public/images/, 1200 x 630 pixels
@@ -16,7 +19,6 @@ const {
   active,
   footer = "© Space Array Initiative",
   base = "",
-  path,
   description,
   shareTitle = title,
   image,
@@ -44,13 +46,16 @@ const menu = [
   { label: "Contact", href: "contact.html" },
 ];
 
-const hrefOf = (item) => (item.external ? item.href : `${base}${item.href}`);
+const hrefOf = (item) => (item.external ? item.href : "/" + item.href.replace(/\.html$/, ""));
 const isActive = (item) => item.href === active;
 // A page that is also a plain item (Contact) is marked there, not in its group.
 const plainHrefs = menu.filter((item) => item.href).map((item) => item.href);
 const isActiveInGroup = (link) => isActive(link) && !plainHrefs.includes(link.href);
 
-const pageUrl = path ? new URL(path, Astro.site).href : undefined;
+// The short address of this page: "/news.html" becomes "/news", "/index.html" becomes "/".
+const shortPath = Astro.url.pathname.replace(/\.html$/, "").replace(/(^|\/)index$/, "$1");
+// The "Page not found" page (404.astro) has no address of its own.
+const pageUrl = shortPath === "/404" ? undefined : new URL(shortPath, Astro.site).href;
 const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined;
 ---
 <!doctype html>
@@ -62,7 +67,16 @@ const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined
   <title>{title}</title>
   {description && <meta name="description" content={description}>}
   {pageUrl && <link rel="canonical" href={pageUrl}>}
-  {pageUrl && imageUrl && (
+  <script is:inline>
+    // Old links end in ".html" (for example /news.html). GitHub Pages opens the
+    // same page for them; this line then shows the short address (/news).
+    (function () {
+      var p = location.pathname;
+      var s = p.replace(/\.html$/, "").replace(/(^|\/)index$/, "$1");
+      if (s !== p) history.replaceState(null, "", s + location.search + location.hash);
+    })();
+  </script>
+  {imageUrl && (
     <>
       <meta property="og:type" content="article">
       <meta property="og:site_name" content="Space Array">
@@ -87,7 +101,7 @@ const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined
 
 <header>
   <div class="nav">
-    <a class="logo" href={`${base}index.html`}>Space Array</a>
+    <a class="logo" href="/">Space Array</a>
 
     <nav aria-label="Main">
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
