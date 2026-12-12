@@ -37,6 +37,18 @@ def plain(text):
     return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
 
 
+def sort_key(name, last_name):
+    """Sort by the Last name column of the Sign-ups tab.
+
+    A Spanish name has two surnames, and the first one is the main one, so
+    Guifré Molera Calvés sorts under M. If the Sheet has no last name, use
+    the last word of the name. Accents are ignored, so Bååth sorts as Baath
+    and Gómez as Gomez.
+    """
+    last = (last_name or "").strip() or name.split()[-1]
+    return (plain(last), plain(name))
+
+
 def keep_current(reason):
     print(f"Team list not updated: {reason}. Keeping the current public/team.json.")
     sys.exit(0)
@@ -60,15 +72,14 @@ def main():
     for row in reader:
         member = {c: (row.get(c) or "").strip() for c in COLUMNS}
         if member["name"]:
-            members.append(member)
+            members.append((member, sort_key(member["name"], row.get("last_name"))))
 
     current = json.loads(output_file.read_text(encoding="utf-8"))
     if len(members) < len(current) // 2:
         keep_current(f"the Sheet has {len(members)} people and team.json has {len(current)}")
 
-    # By the last word of the name, as in tools/csv_to_json.py. Accents are
-    # ignored, so Bååth sorts as Baath and Gómez as Gomez.
-    members.sort(key=lambda m: (plain(m["name"].split()[-1]), plain(m["name"])))
+    members.sort(key=lambda pair: pair[1])
+    members = [member for member, _ in members]
 
     output_file.write_text(json.dumps(members, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Wrote {len(members)} people to {output_file}")
