@@ -1,65 +1,41 @@
 ---
+// The text of this page is in src/content/pages/home.md.
 import Layout from "../layouts/Layout.astro";
+import { getEntry } from "astro:content";
+import { splitBefore, cards, buttons, lead, tidy } from "../lib/markdown.js";
+
+const page = await getEntry("pages", "home");
+const { kicker, title } = page.data;
+// Above the first "##": the intro, then the cards.
+const { before: top, parts: sections } = splitBefore(tidy(page.rendered.html), "h2");
+const { before: intro, parts: cardParts } = splitBefore(top, "h3");
+// The first section ("Why now?") sits in the left column. The others use the full width.
+const [first, ...rest] = sections;
 ---
 <Layout title="Space Array Initiative" active="index.html" footer="© Space Array Initiative · Initial site hosted with GitHub Pages">
 
 <main>
   <section class="hero">
-    <div class="kicker">A long-term vision for space interferometry</div>
-    <h1>Building the foundations for an astronomical array in space.</h1>
-    <p class="lead">The Space Array initiative explores how distributed spacecraft, precision formation flying, high-frequency receivers, and advanced correlation techniques could enable transformational angular resolution from space.</p>
-    <div class="button-row">
-      <a class="button" href="science.html">Explore the science cases</a>
-      <a class="button" href="sharp.html">Read about SHARP</a>
-      <a class="button" href="technology.html">Read about the technology</a>
-    </div>
+    <div class="kicker">{kicker}</div>
+    <h1>{title}</h1>
+    <Fragment set:html={buttons(lead(intro), { tag: "div" })} />
   </section>
 
   <section class="grid">
-    <article class="card">
-      <h3>Science drivers</h3>
-      <p>Black holes, relativistic jets, star and planet formation, evolved stars, and other compact structures requiring extreme angular resolution.</p>
-    </article>
-    <article class="card">
-      <h3>Mission concepts</h3>
-      <p>From focused demonstrators to ambitious multi-spacecraft observatories, the initiative studies credible paths toward a future space array.</p>
-    </article>
-    <article class="card">
-      <h3>Technology roadmap</h3>
-      <p>Key enabling technologies include inter-satellite metrology, time and frequency transfer, data transport, correlation, orbit determination, and imaging.</p>
-    </article>
+    <Fragment set:html={cards(cardParts.join("\n"))} />
   </section>
 
-  <section class="section two-col">
-    <div>
-      <h2>Why now?</h2>
-      <p>Recent progress in small satellites, precision navigation, optical links, high-performance computing, and millimetre/sub-millimetre instrumentation makes it timely to revisit space interferometry as a coordinated, long-term programme.</p>
-      <p>High-frequency phase stable imaging will break through the current understanding of the mystery of astrophysical sources.</p>
-      <p>The goal of this website is to provide a public entry point for the initiative: the scientific motivation, candidate mission concepts, technical challenges, workshops, references, and ways to get involved.</p>
-    </div>
-    <!-- <aside class="notice">
-      <strong>Initial website</strong><br>
-      This site is a starting point. It can grow into a public repository for white papers, workshops, technical notes, community input, and proposal material.
-    </aside> -->
-  </section>
+  {first && (
+    <section class="section two-col">
+      <div><Fragment set:html={buttons(first)} /></div>
+    </section>
+  )}
 
-<section class="section">
-  <h2>Documents and Publications</h2>
-
-  <p>
-    Technical reports, white papers, presentations and workshop
-    proceedings are archived through the Space Array Zenodo Community.
-    Published papers by members are listed on the Publications page.
-  </p>
-
-  <p class="button-row">
-    <a class="button"
-       href="https://zenodo.org/communities/spacearray/">
-       Browse Documents
-    </a>
-    <a class="button secondary" href="publications.html">See Publications</a>
-  </p>
-</section>
+  {rest.map((section) => (
+    <section class="section">
+      <Fragment set:html={buttons(section, { secondary: true })} />
+    </section>
+  ))}
 
 </main>
 

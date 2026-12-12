@@ -6,19 +6,31 @@ The site is built with [Astro](https://astro.build). GitHub builds the site and 
 
 ## Files
 
-Each page is one file in `src/pages/`. The menu, the page head and the footer are in one shared file, `src/layouts/Layout.astro`. Change the menu there, and it changes on every page.
+Each page has two files:
 
-| File | Page |
+- its **text**, in a markdown file in `src/content/pages/`. To change the words on a page, this is the only file you need.
+- its **layout**, in an `.astro` file in `src/pages/`. It places the text on the page.
+
+The menu, the page head and the footer are in one shared file, `src/layouts/Layout.astro`. Change the menu there, and it changes on every page.
+
+| Page | Text | Layout |
+| --- | --- | --- |
+| Home | `src/content/pages/home.md` | `src/pages/index.astro` |
+| Science | `src/content/pages/science.md` | `src/pages/science.astro` |
+| SHARP | `src/content/pages/sharp.md` | `src/pages/sharp.astro` |
+| Technology | `src/content/pages/technology.md` | `src/pages/technology.astro` |
+| Team | `src/content/pages/team.md` (the list of people comes from the sign-up Sheet, see below) | `src/pages/team.astro` |
+| News | `src/pages/news.astro` (text and layout in one file) | |
+| Publications | `src/content/pages/publications.md` (the list of papers comes from the publications Sheet, see below) | `src/pages/publications.astro` |
+| Contact | `src/content/pages/contact.md` | `src/pages/contact.astro` |
+
+Other files:
+
+| File | What it is |
 | --- | --- |
-| `src/pages/index.astro` | Home |
-| `src/pages/science.astro` | Science |
-| `src/pages/sharp.astro` | SHARP |
-| `src/pages/technology.astro` | Technology |
-| `src/pages/team.astro` | Team (the list comes from the sign-up Sheet, see below) |
-| `src/pages/news.astro` | News |
-| `src/pages/contact.astro` | Contact |
-| `src/pages/publications.astro` | Publications (the list comes from the publications Sheet, see below) |
 | `src/layouts/Layout.astro` | Head, menu and footer for all pages |
+| `src/lib/markdown.js` | The rules that place the text of a markdown file on its page |
+| `src/content.config.ts` | The fields each markdown file must have at the top |
 | `public/styles.css` | Colors, fonts and layout for all pages |
 | `public/images/` | Images |
 
@@ -28,46 +40,90 @@ The page addresses did not change. `src/pages/news.astro` is still at `https://s
 
 ## How to change the text on a page
 
-1. Open the page's file in `src/pages/` on GitHub (see the table above) and click the pencil icon.
-2. Change the text between `<main>` and `</main>`. It is normal HTML.
-3. Click **Commit changes**, choose **Create a new branch**, then **Propose changes**.
-4. Open the pull request and merge it (see below).
+You only need a web browser and a GitHub account. You do not need to know HTML.
 
-Each page file starts like this. Leave these lines as they are:
+1. Open the page's text file on GitHub (see the table above), for example [`src/content/pages/science.md`](src/content/pages/science.md).
 
-```astro
+   ![The science.md file on GitHub](docs/images/edit-1-open.png)
+
+2. Click the pencil icon (**Edit this file**). If you cannot change the repository yourself, GitHub first asks you to make your own copy: click **Fork this repository**.
+
+   ![The pencil icon](docs/images/edit-2-pencil.png)
+
+3. Change the words. The **Preview** tab shows how the text will look.
+
+   ![Changing a sentence in the editor](docs/images/edit-3-change.png)
+
+4. Click **Commit changes...** and write a short note, for example "Fix a typo on the Science page". Choose **Create a new branch**, then click **Propose changes**. On the next page, click **Create pull request**.
+
+   ![Proposing the change](docs/images/edit-4-propose.png)
+
+5. Eric gets the pull request. After he merges it, the change is live within a few minutes (see "How to review and merge a pull request" below).
+
+### How a text file is laid out
+
+The text is in the same order as on the page. This is the start of `science.md`:
+
+```md
 ---
-import Layout from "../layouts/Layout.astro";
+kicker: Science case
+title: Science enabled by extreme angular resolution beyond Earth.
 ---
-<Layout title="Science · Space Array" active="science.html">
+
+A future space array could extend high-resolution astronomy beyond ...
+
+### Black holes and event-horizon science
+
+Imaging horizons, photon rings, accretion flows, and jet-launching regions ...
 ```
 
-The last line of the file is `</Layout>`. Leave it as well.
+- **Between the two `---` lines:** the small line above the heading (`kicker`) and the page heading (`title`). Change the words after the colon. Keep the field names and the `---` lines. If the words contain a colon and a space, put them in double quotes, for example `title: "Publications: papers"`. Lines that start with `#` here are notes. They do not show on the page.
+- **Text above the first heading:** the intro under the page heading.
+- **`## Heading`:** starts a new section.
+- **`### Heading`:** a card on Home, Science and Technology. To add a card, copy a heading and its text. On other pages, it is a small heading (for example "Key themes" on SHARP).
+- **`#### Heading`:** starts the box on the right of a section (SHARP, Contact, Publications).
+- **A paragraph with only links:** a row of buttons (Home).
 
-**Curly brackets:** do not type `{` or `}` in the text. Astro reads them as code, and the build fails. Write `&#123;` for `{` and `&#125;` for `}`.
+Text formatting:
+
+| Type this | To get |
+| --- | --- |
+| An empty line | A new paragraph |
+| `*words*` | *italic* |
+| `**words**` | **bold** |
+| `[words](https://example.org)` | A link. Links to other websites open in a new tab. |
+| `- ` at the start of a line | A bullet point |
+| `<!-- note -->` | A note that does not show on the page |
+
+On the Team page, the cards under "Support and Contributions" are the `support` list at the top of `team.md`. To add a card, copy a block of three lines (`years`, `name`, `text`).
+
+If a file breaks one of these rules, the build stops and names the file (see "If the site does not update after a merge"). The live site keeps the last version that worked.
 
 ## How to add a page
 
-A new page needs a file and a menu link.
+A new page needs a text file, a layout file and a menu link. Do all three in one branch.
 
-1. Open a page in `src/pages/` on GitHub, for example `science.astro`, and copy all of its text.
-2. Go to the `src/pages/` folder. Click **Add file**, then **Create new file**. Give it a short name, for example `events.astro`, and paste the text. Its address is then `https://spacearray.org/events.html`.
-3. In the `<Layout ...>` line of the new file, change the title and set `active` to the new address:
+1. Go to the `src/content/pages/` folder on GitHub. Click **Add file**, then **Create new file**. Give it a short name, for example `events.md`. Copy all the text of `science.md` into it, and change the words.
+2. Click **Commit changes**, choose **Create a new branch**, then **Propose changes**.
+3. On the repository page, switch the branch menu from `main` to your new branch. In the `src/pages/` folder, create `events.astro` the same way, with all the text of `science.astro`. Its address is then `https://spacearray.org/events.html`.
+4. In `events.astro`, change two lines. The `getEntry` line names the text file (without `.md`). The `Layout` line sets the browser tab title and the menu highlight:
+
+   ```astro
+   const page = await getEntry("pages", "events");
+   ```
 
    ```astro
    <Layout title="Events · Space Array" active="events.html">
    ```
 
-4. Replace the text between `<main>` and `</main>`.
-5. Click **Commit changes**, choose **Create a new branch**, then **Propose changes**.
-6. Add the menu link in the same branch. On the repository page, switch the branch menu from `main` to your new branch. Open `src/layouts/Layout.astro` and click the pencil icon.
-7. In the menu (`<nav>`), copy one link line and change it to the new page:
+5. Click **Commit changes** and choose **Commit directly to** your branch.
+6. Open `src/layouts/Layout.astro` in the same branch and click the pencil icon. In the menu (`<nav>`), copy one link line and change it to the new page:
 
    ```astro
    <a class={active === "events.html" ? "active" : undefined} href={`${base}events.html`}>Events</a>
    ```
 
-8. Click **Commit changes** and choose **Commit directly to** your branch. Then open the pull request and merge it.
+7. Click **Commit changes** and choose **Commit directly to** your branch. Then open the pull request.
 
 The menu on every page now shows the link. The link is highlighted on the new page.
 
@@ -78,6 +134,8 @@ The menu on every page now shows the link. The link is highlighted on the new pa
 3. Change the date, the title and the text.
 4. Click **Commit changes**, choose **Create a new branch**, then **Propose changes**.
 5. Open the pull request and merge it (see below).
+
+**Curly brackets:** `news.astro` is an `.astro` file, not markdown. Do not type `{` or `}` in its text. Astro reads them as code, and the build fails. Write `&#123;` for `{` and `&#125;` for `}`.
 
 ```html
 <article class="card" style="margin-bottom:2rem;">
@@ -148,10 +206,10 @@ The site also rebuilds once a day, to pick up new approved sign-ups. A failed da
 To find the problem:
 
 1. Click the failed run, then click **build**.
-2. Look for `ERROR`. The lines near it name the page, for example `science.astro:19` (the file and line number) or `rendering /science`.
+2. Look for `ERROR`. The lines near it name the file, for example `science.md:5:7` (the file, the line and the position) or `rendering /science`.
 3. Fix it in a new PR. Or open the PR that caused it and click **Revert**.
 
-Two common causes: a `{` or `}` in the text (see "How to change the text on a page"), or a deleted `</Layout>` line.
+Common causes: a colon in a field at the top of a markdown file (put the words in double quotes), a deleted field name or `---` line, a `{` or `}` in the text of an `.astro` file such as `news.astro`, or a deleted `</Layout>` line.
 
 ## Preview the site on your own computer
 

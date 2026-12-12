@@ -7,4 +7,6 @@ export default defineConfig({
   build: { format: "file" },
   // Keep the HTML as written. Do not squeeze the spaces out of it.
   compressHTML: false,
+  // Show the text of markdown files exactly as typed: no curly quotes, no dash changes.
+  markdown: { smartypants: false },
 });
