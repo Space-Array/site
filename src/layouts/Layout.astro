@@ -23,6 +23,29 @@ const {
   imageAlt,
 } = Astro.props;
 
+// The menu. A plain item is { label, href }. A group is { label, items: [...] }:
+// on wide screens it opens as a dropdown, on phones its links show under its name.
+// A group with one page shows as a plain link until a second page joins it.
+const menu = [
+  { label: "Science", href: "science.html" },
+  { label: "Mission", items: [
+    { label: "SHARP", href: "sharp.html" },
+    { label: "Technology", href: "technology.html" },
+  ] },
+  { label: "Team", items: [
+    { label: "Team and contributors", href: "team.html" },
+    { label: "Join the team", href: "contact.html" },
+  ] },
+  { label: "Research", items: [
+    { label: "Publications", href: "publications.html" },
+    { label: "Documents (Zenodo)", href: "https://zenodo.org/communities/spacearray/", external: true },
+  ] },
+  { label: "News", href: "news.html" },
+];
+
+const hrefOf = (item) => (item.external ? item.href : `${base}${item.href}`);
+const isActive = (item) => item.href === active;
+
 const pageUrl = path ? new URL(path, Astro.site).href : undefined;
 const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined;
 ---
@@ -54,6 +77,7 @@ const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined
     </>
   )}
   <link rel="stylesheet" href={`${base}styles.css`}>
+  <script is:inline>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
@@ -61,16 +85,29 @@ const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined
   <div class="nav">
     <a class="logo" href={`${base}index.html`}>Space Array</a>
 
-    <nav>
-      <a class={active === "index.html" ? "active" : undefined} href={`${base}index.html`}>Home</a>
-      <a class={active === "science.html" ? "active" : undefined} href={`${base}science.html`}>Science</a>
-      <a class={active === "sharp.html" ? "active" : undefined} href={`${base}sharp.html`}>SHARP</a>
-      <a class={active === "technology.html" ? "active" : undefined} href={`${base}technology.html`}>Technology</a>
-      <a class={active === "team.html" ? "active" : undefined} href={`${base}team.html`}>Team</a>
-      <a class={active === "news.html" ? "active" : undefined} href={`${base}news.html`}>News</a>
-      <a href="https://zenodo.org/communities/spacearray/" target="_blank">Documents</a>
-      <a class={active === "publications.html" ? "active" : undefined} href={`${base}publications.html`}>Publications</a>
-      <a class={active === "contact.html" ? "active" : undefined} href={`${base}contact.html`}>Contact</a>
+    <nav aria-label="Main">
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <ul class="menu" id="menu">
+        {menu.map((item) => item.items ? (
+          <li class="group">
+            <button class:list={["group-button", { active: item.items.some(isActive) }]} type="button" aria-expanded="false" aria-controls={`menu-${item.label.toLowerCase()}`}>{item.label}</button>
+            <span class="group-label">{item.label}</span>
+            <ul class="group-items" id={`menu-${item.label.toLowerCase()}`}>
+              {item.items.map((link) => (
+                <li>
+                  {link.external ? (
+                    <a href={link.href} target="_blank" rel="noopener">{link.label}<span class="visually-hidden"> (opens in a new tab)</span></a>
+                  ) : (
+                    <a class={isActive(link) ? "active" : undefined} aria-current={isActive(link) ? "page" : undefined} href={hrefOf(link)}>{link.label}</a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ) : (
+          <li><a class={isActive(item) ? "active" : undefined} aria-current={isActive(item) ? "page" : undefined} href={hrefOf(item)}>{item.label}</a></li>
+        ))}
+      </ul>
     </nav>
   </div>
 </header>
@@ -78,8 +115,67 @@ const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined
 <slot />
 
 <footer>
-  {footer}
+  {footer} · <a href={`${base}contact.html`}>Contact</a>
 </footer>
 <slot name="after-footer" />
+
+<script is:inline>
+  // The menu button (phones) and the dropdowns (wide screens).
+  // Without JavaScript, every link shows, as a plain list.
+  (function () {
+    var nav = document.querySelector("header nav");
+    if (!nav) return;
+    var menuButton = nav.querySelector(".menu-button");
+    var groupButtons = nav.querySelectorAll(".group-button");
+
+    function setOpen(button, open) {
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    function isOpen(button) {
+      return button.getAttribute("aria-expanded") === "true";
+    }
+    function closeGroups(except) {
+      groupButtons.forEach(function (b) { if (b !== except) setOpen(b, false); });
+    }
+    function closeAll() {
+      closeGroups();
+      setOpen(menuButton, false);
+    }
+
+    menuButton.addEventListener("click", function () {
+      setOpen(menuButton, !isOpen(menuButton));
+    });
+    groupButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        closeGroups(button);
+        setOpen(button, !isOpen(button));
+      });
+    });
+
+    // Escape closes what is open and puts the focus back on its button.
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      var open = Array.prototype.find.call(groupButtons, isOpen) || (isOpen(menuButton) ? menuButton : null);
+      if (!open) return;
+      closeAll();
+      if (open.offsetParent !== null) open.focus();
+      else menuButton.focus();
+    });
+
+    // A click outside the menu, or on a link in it, closes it.
+    document.addEventListener("click", function (event) {
+      if (!nav.contains(event.target) || event.target.closest("a")) closeAll();
+    });
+
+    // Moving the focus out of an open dropdown closes it.
+    nav.addEventListener("focusout", function (event) {
+      if (event.relatedTarget && !nav.contains(event.relatedTarget)) closeAll();
+      groupButtons.forEach(function (b) {
+        var group = b.parentElement;
+        if (event.relatedTarget && !group.contains(event.relatedTarget)) setOpen(b, false);
+      });
+    });
+  })();
+</script>
 </body>
 </html>
