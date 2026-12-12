@@ -1,0 +1,48 @@
+# The meetings on the Meetings page (spacearray.org/meetings.html).
+#
+# To add a meeting, copy one block (from "- name:" to the line before the
+# next "- name:"), paste it at the top, and change the values.
+# The order in this file does not matter: the page sorts by date.
+# A meeting moves from "Upcoming" to "Past" by itself, the day after it ends.
+#
+# Each meeting has:
+#   name       the name of the meeting
+#   start      the first day, as 2027-11-15 (year-month-day)
+#   end        optional: the last day, for a meeting of more than one day
+#   dateLabel  optional: the date text to show instead, for dates that are not
+#              fixed yet, for example "Autumn 2028". Give a rough start anyway:
+#              it sets the order.
+#   place      where it is, for example "Gothenburg, Sweden"
+#   link       optional: the web address of the meeting's own page
+#   linkText   optional: the text of that link (default "Meeting page")
+#
+# A pull request that changes this file is checked automatically. If a value
+# is missing or wrong, the check names the meeting and the field.
+
+- name: "Mm/Sub-mm/FIR Space Interferometry: Present and Future"
+  start: 2027-11-15
+  end: 2027-11-19
+  place: STFC Rutherford Appleton Laboratory, Harwell Campus, Didcot, UK
+  link: https://indico.stfc.ac.uk/event/1959/
+  linkText: Event page and call for abstracts
+
+- name: Space Array team meeting
+  start: 2026-02-10
+  end: 2026-02-12
+  place: Paris, France
+
+- name: Science Goals for a Sub-mm Space Interferometer
+  start: 2025-11-10
+  end: 2025-11-14
+  place: Lorentz Center, Leiden, Netherlands
+  link: https://www.lorentzcenter.nl/science-goals-for-a-sub-mm-space-interferometer.html
+  linkText: Workshop page
+
+- name: Space Array team meeting
+  start: 2025-03-07
+  place: Leiden, Netherlands
+
+- name: Space Array team kick-off meeting
+  start: 2024-12-16
+  end: 2024-12-18
+  place: Gothenburg, Sweden

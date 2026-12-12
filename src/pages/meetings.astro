@@ -1,0 +1,48 @@
+---
+import Layout from "../layouts/Layout.astro";
+// The list is in src/content/meetings.yaml. Add meetings there, not here.
+import list from "../content/meetings.yaml?raw";
+import { meetings } from "../lib/meetings.js";
+
+const { upcoming, past } = meetings(list);
+---
+<Layout title="Meetings · Space Array" active="meetings.html">
+
+<main>
+
+  <section class="hero">
+    <div class="kicker">Events</div>
+    <h1>Meetings</h1>
+    <p class="lead">
+      Space Array team meetings and workshops, upcoming and past.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Upcoming</h2>
+    {upcoming.length === 0 && <p>No meetings are planned yet.</p>}
+    {upcoming.map((m) => (
+      <article class="card">
+        <div class="kicker">{m.dates}</div>
+        <h3>{m.name}</h3>
+        <p>{m.place}</p>
+        {m.link && <p><a href={m.link} target="_blank">{m.linkText}</a></p>}
+      </article>
+    ))}
+  </section>
+
+  <section class="section">
+    <h2>Past</h2>
+    {past.map((m) => (
+      <article class="card">
+        <div class="kicker">{m.dates}</div>
+        <h3>{m.name}</h3>
+        <p>{m.place}</p>
+        {m.link && <p><a href={m.link} target="_blank">{m.linkText}</a></p>}
+      </article>
+    ))}
+  </section>
+
+</main>
+
+</Layout>
