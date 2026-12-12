@@ -18,6 +18,7 @@ Each page is one file in `src/pages/`. The menu, the page head and the footer ar
 | `src/pages/news.astro` | News |
 | `src/pages/contact.astro` | Contact |
 | `src/pages/publications.astro` | Publications (the list comes from the publications Sheet, see below) |
+| `src/pages/404.astro` | "Page not found". It also sends an address with a slash at the end (`/news/`) to the page (`/news`) |
 | `src/layouts/Layout.astro` | Head, menu and footer for all pages |
 | `public/styles.css` | Colors, fonts and layout for all pages |
 | `public/images/` | Images |

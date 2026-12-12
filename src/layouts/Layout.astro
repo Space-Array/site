@@ -27,7 +27,8 @@ const {
 
 // The short address of this page: "/news.html" becomes "/news", "/index.html" becomes "/".
 const shortPath = Astro.url.pathname.replace(/\.html$/, "").replace(/(^|\/)index$/, "$1");
-const pageUrl = new URL(shortPath, Astro.site).href;
+// The "Page not found" page (404.astro) has no address of its own.
+const pageUrl = shortPath === "/404" ? undefined : new URL(shortPath, Astro.site).href;
 const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined;
 ---
 <!doctype html>
@@ -38,7 +39,7 @@ const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined
   <meta name="theme-color" content="#07111f">
   <title>{title}</title>
   {description && <meta name="description" content={description}>}
-  <link rel="canonical" href={pageUrl}>
+  {pageUrl && <link rel="canonical" href={pageUrl}>}
   <script is:inline>
     // Old links end in ".html" (for example /news.html). GitHub Pages opens the
     // same page for them; this line then shows the short address (/news).
