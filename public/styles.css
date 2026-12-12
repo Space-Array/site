@@ -47,13 +47,79 @@ header {
   color: var(--text);
 }
 
-nav a {
+/* The menu. Wide screens: a row, where a group opens a dropdown.
+   Phones: a Menu button that opens every link, listed under its group. */
+.menu, .group-items { list-style: none; margin: 0; padding: 0; }
+.menu { display: flex; align-items: center; gap: 1.2rem; }
+.group { position: relative; }
+
+nav a, .group-button {
   color: var(--muted);
-  margin-left: 1rem;
   font-size: 0.95rem;
 }
 
-nav a.active, nav a:hover { color: var(--text); }
+nav a.active, nav a:hover, .group-button.active, .group-button:hover,
+.group-button[aria-expanded="true"] { color: var(--text); }
+
+nav a:focus-visible, nav button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+nav button {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* The small arrow after a group name; it turns when the group is open. */
+.group-button::after {
+  content: "";
+  display: inline-block;
+  width: 0.38em;
+  height: 0.38em;
+  margin-left: 0.45em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.2em) rotate(45deg);
+  transition: transform 0.15s;
+}
+.group-button[aria-expanded="true"]::after { transform: translateY(0.05em) rotate(-135deg); }
+
+.group-items {
+  position: absolute;
+  top: calc(100% + 0.7rem);
+  left: -0.9rem;
+  min-width: 11rem;
+  padding: 0.4rem 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.group-items a { display: block; padding: 0.45rem 0.9rem; white-space: nowrap; }
+.js .group-button[aria-expanded="false"] + .group-label + .group-items { display: none; }
+
+/* Without JavaScript, groups show their links in the row, and there is no Menu button. */
+html:not(.js) .group-button, .menu-button, .group-label { display: none; }
+html:not(.js) .menu { flex-wrap: wrap; }
+html:not(.js) .group-items { position: static; display: flex; gap: 1.2rem; padding: 0; background: none; border: 0; box-shadow: none; }
+html:not(.js) .group-items a { padding: 0; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+footer a { color: var(--muted); text-decoration: underline; }
+footer a:hover { color: var(--text); }
 
 main {
   max-width: 1120px;
@@ -162,8 +228,74 @@ footer {
 }
 
 @media (max-width: 720px) {
-  .nav { align-items: flex-start; flex-direction: column; }
-  nav a { margin: 0 0.8rem 0.5rem 0; display: inline-block; }
+  /* Phones without JavaScript: the logo above the links, as before. */
+  html:not(.js) .nav { align-items: flex-start; flex-direction: column; }
+
+  /* Phones: a Menu button. It opens a panel under the bar with every link,
+     listed under its group name. */
+  .js .menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--text);
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .js .menu-button::before {
+    content: "";
+    width: 1rem;
+    height: 0.7rem;
+    background:
+      linear-gradient(currentColor, currentColor) top / 100% 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) bottom / 100% 1.5px no-repeat;
+  }
+  .js .menu-button[aria-expanded="true"] { border-color: var(--accent); }
+
+  .js .menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0.5rem 1.2rem 1.2rem;
+    max-height: calc(100vh - 4rem);
+    max-height: calc(100dvh - 4rem);
+    overflow-y: auto;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .js .menu-button[aria-expanded="true"] + .menu { display: flex; }
+
+  .js .menu > li { border-top: 1px solid var(--line); padding: 0.4rem 0; }
+  .js .menu > li:first-child { border-top: 0; }
+  .js .menu a { display: block; padding: 0.55rem 0; font-size: 1.05rem; }
+  .js .group-button { display: none; }
+  .js .group-label {
+    display: block;
+    padding-top: 0.6rem;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .js .group-items,
+  .js .group-button[aria-expanded="false"] + .group-label + .group-items {
+    display: block;
+    position: static;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .js .group-items a { padding: 0.55rem 0; }
+
   .two-col { grid-template-columns: 1fr; }
   /* Phones: a larger wordmark, and less empty space under the menu bar
      and between the page title and the first block. */
