@@ -13,6 +13,7 @@ It prints one line for each problem and fails if it finds any.
 Run it yourself with:  npm run build && python3 tools/check_site.py
 """
 import json
+import os
 import posixpath
 import sys
 from html.parser import HTMLParser
@@ -131,6 +132,9 @@ def main():
 
     for problem in problems:
         print(problem)
+        # On GitHub, also show the problem at the top of the check's page.
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::error title=Check the site::{problem}")
     if problems:
         print(f"\n{len(problems)} problem(s) in {pages} pages. Fix them before you merge.")
         sys.exit(1)
