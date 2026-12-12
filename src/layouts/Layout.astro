@@ -41,10 +41,14 @@ const menu = [
     { label: "Documents (Zenodo)", href: "https://zenodo.org/communities/spacearray/", external: true },
   ] },
   { label: "News", href: "news.html" },
+  { label: "Contact", href: "contact.html" },
 ];
 
 const hrefOf = (item) => (item.external ? item.href : `${base}${item.href}`);
 const isActive = (item) => item.href === active;
+// A page that is also a plain item (Contact) is marked there, not in its group.
+const plainHrefs = menu.filter((item) => item.href).map((item) => item.href);
+const isActiveInGroup = (link) => isActive(link) && !plainHrefs.includes(link.href);
 
 const pageUrl = path ? new URL(path, Astro.site).href : undefined;
 const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined;
@@ -90,7 +94,7 @@ const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined
       <ul class="menu" id="menu">
         {menu.map((item) => item.items ? (
           <li class="group">
-            <button class:list={["group-button", { active: item.items.some(isActive) }]} type="button" aria-expanded="false" aria-controls={`menu-${item.label.toLowerCase()}`}>{item.label}</button>
+            <button class:list={["group-button", { active: item.items.some(isActiveInGroup) }]} type="button" aria-expanded="false" aria-controls={`menu-${item.label.toLowerCase()}`}>{item.label}</button>
             <span class="group-label">{item.label}</span>
             <ul class="group-items" id={`menu-${item.label.toLowerCase()}`}>
               {item.items.map((link) => (
@@ -98,7 +102,7 @@ const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined
                   {link.external ? (
                     <a href={link.href} target="_blank" rel="noopener">{link.label}<span class="visually-hidden"> (opens in a new tab)</span></a>
                   ) : (
-                    <a class={isActive(link) ? "active" : undefined} aria-current={isActive(link) ? "page" : undefined} href={hrefOf(link)}>{link.label}</a>
+                    <a class={isActiveInGroup(link) ? "active" : undefined} aria-current={isActiveInGroup(link) ? "page" : undefined} href={hrefOf(link)}>{link.label}</a>
                   )}
                 </li>
               ))}
