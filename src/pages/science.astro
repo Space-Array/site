@@ -1,17 +1,19 @@
 ---
+// The text of this page is in src/content/pages/science.md.
 import Layout from "../layouts/Layout.astro";
+import { getEntry } from "astro:content";
+import { splitBefore, cards, lead, tidy } from "../lib/markdown.js";
+
+const page = await getEntry("pages", "science");
+const { kicker, title } = page.data;
+const { before: intro, parts } = splitBefore(tidy(page.rendered.html), "h3");
 ---
 <Layout title="Science · Space Array" active="science.html">
 
 <main>
-  <section class="hero"><div class="kicker">Science case</div><h1>Science enabled by extreme angular resolution beyond Earth.</h1><p class="lead">A future space array could extend high-resolution astronomy beyond the constraints of Earth-sized baselines and atmospheric transparency.</p></section>
+  <section class="hero"><div class="kicker">{kicker}</div><h1>{title}</h1><Fragment set:html={lead(intro)} /></section>
   <section class="grid">
-    <article class="card"><h3>Black holes and event-horizon science</h3><p>Imaging horizons, photon rings, accretion flows, and jet-launching regions in nearby supermassive black holes.</p></article>
-    <article class="card"><h3>Relativistic jets</h3><p>Resolving jet formation, collimation, magnetic structure, and particle acceleration close to compact objects.</p></article>
-    <article class="card"><h3>Star and planet formation</h3><p>Studying compact structures in disks, gaps, rings, and embedded regions where planets may form.</p></article>
-    <article class="card"><h3>Evolved stars and masers</h3><p>Mapping small-scale structure, winds, and maser emission around late-stage stars.</p></article>
-    <article class="card"><h3>Astrometry and reference frames</h3><p>Exploring precision astrometric applications enabled by long baselines and stable calibration.</p></article>
-    <article class="card"><h3>Discovery space</h3><p>Opening a regime of angular resolution where unexpected compact phenomena may become observable.</p></article>
+    <Fragment set:html={cards(parts.join("\n"))} />
   </section>
 </main>
 

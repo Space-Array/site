@@ -3,22 +3,22 @@ import Layout from "../layouts/Layout.astro";
 // The list comes from the publications Sheet. tools/publications_from_sheet.py
 // writes this file before each build. Add papers through the form, not here.
 import publications from "../../data/publications.json";
+// The text of this page is in src/content/pages/publications.md.
+import { getEntry } from "astro:content";
+import { splitBefore, sideBox, lead, tidy } from "../lib/markdown.js";
 
-// The form where members submit a publication.
-const formUrl = "https://forms.gle/JfRVKa5TzY6qCAoL7";
+const page = await getEntry("pages", "publications");
+const { kicker, title } = page.data;
+const { before: intro, parts: sections } = splitBefore(tidy(page.rendered.html), "h2");
 ---
 <Layout title="Publications · Space Array" active="publications.html">
 
 <main>
 
   <section class="hero">
-    <div class="kicker">Research</div>
-    <h1>Publications</h1>
-    <p class="lead">
-      Published papers by members of the Space Array Initiative.
-      Technical reports, presentations and proceedings are in the
-      <a href="https://zenodo.org/communities/spacearray/" target="_blank">Zenodo community</a>.
-    </p>
+    <div class="kicker">{kicker}</div>
+    <h1>{title}</h1>
+    <Fragment set:html={lead(intro)} />
   </section>
 
   <section class="card">
@@ -32,22 +32,15 @@ const formUrl = "https://forms.gle/JfRVKa5TzY6qCAoL7";
     ))}
   </section>
 
-  <section class="section two-col">
-    <div>
-      <h2>Add a publication</h2>
-      <p>
-        Members can submit a published paper with its DOI. The team checks
-        each submission before it appears here. The title, authors and
-        journal come from the DOI.
-      </p>
-    </div>
-    {formUrl && (
-      <aside class="card">
-        <h3>Submit a publication</h3>
-        <p><a href={formUrl} target="_blank">Open the publications form</a></p>
-      </aside>
-    )}
-  </section>
+  {sections.map((section) => {
+    const { main, aside } = sideBox(section);
+    return (
+      <section class="section two-col">
+        <div><Fragment set:html={main} /></div>
+        {aside && <aside class="card"><Fragment set:html={aside} /></aside>}
+      </section>
+    );
+  })}
 
 </main>
 
