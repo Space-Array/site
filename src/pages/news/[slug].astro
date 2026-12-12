@@ -1,0 +1,45 @@
+---
+// The page of one news item, built from its file in src/content/news/.
+// my-item.md becomes https://spacearray.org/news/my-item
+import Layout from "../../layouts/Layout.astro";
+import { Image } from "astro:assets";
+import { newsItems, dateText, shareImage } from "../../lib/news.js";
+import { tidy } from "../../lib/markdown.js";
+
+export async function getStaticPaths() {
+  const items = await newsItems();
+  return items.map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const { title, summary, image, imageAlt } = item.data;
+const share = await shareImage(item);
+---
+<Layout
+  title={`${title} · Space Array`}
+  shareTitle={title}
+  description={summary}
+  image={share}
+  imageAlt={imageAlt}
+  base="../"
+  active="news.html"
+  footer="© 2026 Space Array Initiative"
+>
+
+<main>
+  <section class="hero">
+    <div class="kicker">{dateText(item)}</div>
+    <h1>{title}</h1>
+  </section>
+
+  <section class="section">
+    <article class="card">
+      {image && <Image class="news-photo" src={image} alt={imageAlt} />}
+      <Fragment set:html={tidy(item.rendered.html)} />
+    </article>
+
+    <p style="margin-top:1.5rem;"><a href="/news">← All news</a></p>
+  </section>
+</main>
+
+</Layout>

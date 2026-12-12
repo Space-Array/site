@@ -20,7 +20,7 @@ The menu, the page head and the footer are in one shared file, `src/layouts/Layo
 | SHARP | `src/content/pages/sharp.md` | `src/pages/sharp.astro` |
 | Technology | `src/content/pages/technology.md` | `src/pages/technology.astro` |
 | Team | `src/content/pages/team.md` (the list of people comes from the sign-up Sheet, see below) | `src/pages/team.astro` |
-| News | `src/pages/news.astro` (text and layout in one file) | |
+| News | one markdown file per item in `src/content/news/` (see "How to add a news item") | `src/pages/news.astro` (the list) and `src/pages/news/[slug].astro` (each item's page) |
 | Publications | `src/content/pages/publications.md` (the list of papers comes from the publications Sheet, see below) | `src/pages/publications.astro` |
 | Contact | `src/content/pages/contact.md` | `src/pages/contact.astro` |
 
@@ -30,6 +30,8 @@ Other files:
 | --- | --- |
 | `src/layouts/Layout.astro` | Head, menu and footer for all pages |
 | `src/lib/markdown.js` | The rules that place the text of a markdown file on its page |
+| `src/lib/news.js` | Sorts the news items and makes each item's preview picture |
+| `src/pages/rss.xml.js` | The RSS feed of the news, at `https://spacearray.org/rss.xml` |
 | `src/content.config.ts` | The fields each markdown file must have at the top |
 | `public/styles.css` | Colors, fonts and layout for all pages |
 | `public/images/` | Images |
@@ -129,34 +131,46 @@ The menu on every page now shows the link. The link is highlighted on the new pa
 
 ## How to add a news item
 
-1. Open `src/pages/news.astro` on GitHub and click the pencil icon.
-2. Copy one `<article>` block and paste it above the newest item.
-3. Change the date, the title and the text.
-4. Click **Commit changes**, choose **Create a new branch**, then **Propose changes**.
-5. Open the pull request and merge it (see below).
+Each news item is one markdown file in `src/content/news/`. The build makes everything else from it: the card on the News page, the item's own page, its preview when someone shares the link (LinkedIn, X, Slack, email) and its entry in the RSS feed.
 
-**Curly brackets:** `news.astro` is an `.astro` file, not markdown. Do not type `{` or `}` in its text. Astro reads them as code, and the build fails. Write `&#123;` for `{` and `&#125;` for `}`.
+1. Open the `src/content/news/` folder on GitHub.
+2. If the item has a photo: click **Add file**, then **Upload files**, and add the photo. Choose **Create a new branch** and click **Propose changes**. Then do step 3 in that same branch (switch the branch menu from `main` to it).
+3. Click **Add file**, then **Create new file**. Give it a short name with dashes, for example `workshop-lisbon.md`. This name is the item's address: `https://spacearray.org/news/workshop-lisbon`.
+4. Paste this and change it:
 
-```html
-<article class="card" style="margin-bottom:2rem;">
-  <div class="kicker">10 June 2026</div>
-  <h2>Title of the news item</h2>
+   ```md
+   ---
+   title: Workshop in Lisbon
+   date: 2027-03-15
+   summary: One or two sentences for link previews and the RSS feed, under 160 characters.
+   image: ./workshop-lisbon.jpg
+   imageAlt: The participants in front of the venue.
+   ---
 
-  <p>
-    Two or three sentences about the news.
-  </p>
-</article>
-```
+   The text of the news item. Leave an empty line between paragraphs.
 
-### Give a news item its own page
+   [A link](https://example.org)
+   ```
 
-A news item with its own page shows a proper preview (title, summary and photo) when someone shares its link on LinkedIn, X, Slack or email. See `src/pages/news/simulation-working-group-sweden.astro` for an example.
+5. Click **Commit changes** and open the pull request.
+6. After the merge, share the item's own address (`https://spacearray.org/news/workshop-lisbon`), not the News page. Then the preview shows the item's title, summary and photo.
 
-1. Put the photo in `public/images/`. Also add a copy cropped to 1200 x 630 pixels for the preview.
-2. Copy the example page in `src/pages/news/` and give the copy a short name, for example `my-news-item.astro`.
-3. Change the title, the summary (`description`, under 160 characters), `path`, `image`, `imageAlt` and the text.
-4. On the News page, link the item's title to `news/my-news-item.html`.
-5. After the merge, share `https://spacearray.org/news/my-news-item.html`, not the News page.
+The fields at the top:
+
+| Field | What it does |
+| --- | --- |
+| `title` | The heading. Needed. |
+| `date` | The day, as year-month-day. The newest item comes first. The page shows it as "15 March 2027". Needed. |
+| `dateLabel` | Optional. The date text to show instead, for example `November 2026`. |
+| `summary` | One or two sentences, under 160 characters. Needed. The build stops if it is longer. |
+| `image` | Optional. The photo, in the same folder, written as `./` and its file name. |
+| `imageAlt` | What the photo shows, in a few words, for people who cannot see it. Needed with a photo. |
+| `shareImage` | Optional. The picture for link previews. Without it, the build cuts the photo to 1200 x 630 pixels from its middle. Add one if that cut looks wrong, for example if it cuts off heads. |
+| `draft` | Optional. `draft: true` keeps the item off the site, its page and the feed until it is ready. |
+
+An item without a photo works too. Its link preview then shows only the title and the summary.
+
+To change or remove an item, change or delete its file. If you delete it, its page goes away, so links to it stop working.
 
 ## How to update the Team page
 
@@ -224,7 +238,7 @@ To find the problem:
 2. Look for `ERROR`. The lines near it name the file, for example `science.md:5:7` (the file, the line and the position) or `rendering /science`.
 3. Fix it in a new PR. Or open the PR that caused it and click **Revert**.
 
-Common causes: a colon in a field at the top of a markdown file (put the words in double quotes), a deleted field name or `---` line, a `{` or `}` in the text of an `.astro` file such as `news.astro`, or a deleted `</Layout>` line.
+Common causes: a colon in a field at the top of a markdown file (put the words in double quotes), a deleted field name or `---` line, a `{` or `}` in the text of an `.astro` file, or a deleted `</Layout>` line.
 
 ## Preview the site on your own computer
 

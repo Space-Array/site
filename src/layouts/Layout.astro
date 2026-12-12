@@ -12,6 +12,7 @@
 //   description one or two sentences, under 160 characters
 //   shareTitle  the title for link previews (without " · Space Array")
 //   image       the share image in public/images/, 1200 x 630 pixels
+//               (or a built image's address that starts with "/", as news items use)
 //   imageAlt    what the share image shows
 // Then LinkedIn, X, Slack and email show a preview with that title, text and image.
 const {
@@ -56,7 +57,9 @@ const isActiveInGroup = (link) => isActive(link) && !plainHrefs.includes(link.hr
 const shortPath = Astro.url.pathname.replace(/\.html$/, "").replace(/(^|\/)index$/, "$1");
 // The "Page not found" page (404.astro) has no address of its own.
 const pageUrl = shortPath === "/404" ? undefined : new URL(shortPath, Astro.site).href;
-const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined;
+const imageUrl = image
+  ? new URL(image.startsWith("/") ? image : `images/${image}`, Astro.site).href
+  : undefined;
 ---
 <!doctype html>
 <html lang="en">
@@ -67,6 +70,7 @@ const imageUrl = image ? new URL(`images/${image}`, Astro.site).href : undefined
   <title>{title}</title>
   {description && <meta name="description" content={description}>}
   {pageUrl && <link rel="canonical" href={pageUrl}>}
+  <link rel="alternate" type="application/rss+xml" title="Space Array news" href="/rss.xml">
   <script is:inline>
     // Old links end in ".html" (for example /news.html). GitHub Pages opens the
     // same page for them; this line then shows the short address (/news).

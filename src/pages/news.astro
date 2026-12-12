@@ -1,5 +1,12 @@
 ---
+// The news items are in src/content/news/, one markdown file each.
+// This page lists them, newest first. Each title links to the item's own page.
 import Layout from "../layouts/Layout.astro";
+import { Image } from "astro:assets";
+import { newsItems, dateText, newsPath } from "../lib/news.js";
+import { tidy } from "../lib/markdown.js";
+
+const items = await newsItems();
 ---
 <Layout title="News · Space Array" active="news.html" footer="© 2026 Space Array Initiative">
 
@@ -13,78 +20,19 @@ import Layout from "../layouts/Layout.astro";
       including mission studies, workshops, scientific activities,
       community events and upcoming talks.
     </p>
+    <p><a href="/rss.xml">RSS feed</a></p>
   </section>
 
   <section class="section">
 
-    <article class="card" style="margin-bottom:2rem;">
-      <div class="kicker">November 2026</div>
-      <h2><a href="/news/simulation-working-group-sweden">End-to-end simulation working group meets in Sweden</a></h2>
-
-      <img class="news-photo" src="images/e2e-working-group-onsala-2026.jpg" width="1600" height="1200"
-           alt="Seven members of the working group stand in front of a large white radome at Onsala Space Observatory.">
-
-      <p>
-        A productive week at Chalmers University of Technology and Onsala
-        Space Observatory for the first face-to-face meeting of the Space
-        Array End-to-End Simulation Working Group!
-      </p>
-      <p>
-        Great discussions and collaborative work towards developing a common
-        simulation framework to support the scientific and technical
-        development of future space-based mm/sub-mm/FIR interferometers.
-      </p>
-      <p>
-        Many thanks to our hosts at Chalmers and Onsala!
-      </p>
-    </article>
-
-    <article class="card" style="margin-bottom:2rem;">
-      <div class="kicker">November 2026</div>
-      <h2>Space interferometry meeting</h2>
-
-      <p>
-        <em>Mm/Sub-mm/FIR Space Interferometry: Present and Future</em>.
-        15 to 19 November 2027, STFC Rutherford Appleton Laboratory,
-        Harwell Campus, Didcot, UK.
-      </p>
-
-      <p>
-        The meeting will bring the international mm/sub-mm/FIR
-        space-interferometry community together to discuss recent
-        scientific results, ongoing technology developments, and future
-        directions in the field. Topics include the imaging of the photon
-        rings of black holes, extragalactic masers, and high angular
-        resolution far-infrared astronomy.
-      </p>
-
-      <p>
-        <a href="https://indico.stfc.ac.uk/event/1959/" target="_blank">Event page and call for abstracts</a>
-      </p>
-    </article>
-
-    <article class="card" style="margin-bottom:2rem;">
-      <div class="kicker">10 June 2026</div>
-      <h2>Space Array website launched</h2>
-
-      <p>
-        The initial Space Array website is now online. The site presents
-        the long-term vision for a distributed space interferometer,
-        introduces the SHARP mission concept, and provides information
-        about the team and ongoing activities.
-      </p>
-    </article>
-
-    <!-- <article class="card" style="margin-bottom:2rem;">
-      <div class="kicker">June 2026</div>
-      <h2>SHARP mission concept featured on the website</h2>
-
-      <p>
-        A dedicated page describing the SHARP mission concept has been
-        added to the website. SHARP explores the scientific and technical
-        foundations of future space-based submillimeter interferometry.
-      </p>
-    </article> -->
+    {items.map((item) => (
+      <article class="card" style="margin-bottom:2rem;">
+        <div class="kicker">{dateText(item)}</div>
+        <h2><a href={newsPath(item)}>{item.data.title}</a></h2>
+        {item.data.image && <Image class="news-photo" src={item.data.image} alt={item.data.imageAlt} />}
+        <Fragment set:html={tidy(item.rendered.html)} />
+      </article>
+    ))}
 
   </section>
 
