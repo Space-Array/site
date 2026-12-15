@@ -16,6 +16,7 @@ Each page is one file in `src/pages/`. The menu, the page head and the footer ar
 | `src/pages/technology.astro` | Technology |
 | `src/pages/team.astro` | Team (the list comes from the sign-up Sheet, see below) |
 | `src/pages/news.astro` | News |
+| `src/pages/meetings.astro` | Meetings (the list is in `src/content/meetings.yaml`, see below) |
 | `src/pages/contact.astro` | Contact |
 | `src/pages/publications.astro` | Publications (the list comes from the publications Sheet, see below) |
 | `src/layouts/Layout.astro` | Head, menu and footer for all pages |
@@ -99,6 +100,29 @@ A news item with its own page shows a proper preview (title, summary and photo) 
 3. Change the title, the summary (`description`, under 160 characters), `path`, `image`, `imageAlt` and the text.
 4. On the News page, link the item's title to `news/my-news-item.html`.
 5. After the merge, share `https://spacearray.org/news/my-news-item.html`, not the News page.
+
+## How to add a meeting
+
+The Meetings page lists meetings and workshops, upcoming and past. The list is in one file, `src/content/meetings.yaml`.
+
+1. Open `src/content/meetings.yaml` on GitHub and click the pencil icon.
+2. Copy one meeting block and paste it at the top of the list. Change the values. The comments at the top of the file explain each field.
+3. Click **Commit changes**, choose **Create a new branch**, then **Propose changes**.
+4. Open the pull request. A check named "Check the meetings list" runs. If it fails, click **Details**: it names the meeting and the field to fix.
+5. When the check is green, merge the pull request.
+
+```yaml
+- name: Space Array team meeting
+  start: 2026-02-10
+  end: 2026-02-12
+  place: Paris, France
+  link: https://example.org/meeting
+  linkText: Meeting page
+```
+
+Write days as year-month-day (`2026-02-10`). `end`, `link` and `linkText` are optional. For dates that are not fixed yet, add `dateLabel: Autumn 2028` and a rough `start`.
+
+The page sorts the meetings by date. A meeting moves from "Upcoming" to "Past" by itself the day after it ends, with the daily rebuild.
 
 ## How to update the Team page
 
