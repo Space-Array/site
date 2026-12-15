@@ -1,27 +1,28 @@
 ---
+// The text of this page is in src/content/pages/contact.md.
 import Layout from "../layouts/Layout.astro";
+import { getEntry } from "astro:content";
+import { splitBefore, sideBox, lead, tidy } from "../lib/markdown.js";
+
+const page = await getEntry("pages", "contact");
+const { kicker, title } = page.data;
+const { before: intro, parts: sections } = splitBefore(tidy(page.rendered.html), "h2");
 ---
 <Layout title="Contact · Space Array" active="contact.html">
 
 <main>
 
-  <!-- <section class="hero"><div class="kicker">Get involved</div><h1>Contact and expressions of interest</h1><p class="lead">Use this page to invite scientists, engineers, agencies, industry partners, and students to join discussions around the Space Array initiative.</p></section> -->
-  <section class="hero"><div class="kicker">Get involved</div><h1>Contact and expressions of interest</h1></section>
+  <section class="hero"><div class="kicker">{kicker}</div><h1>{title}</h1>{intro && <Fragment set:html={lead(intro)} />}</section>
 
-  <section class="two-col section">
-    <div>
-      <h2>Join us</h2>
-      <p>The Space Array initiative is open to collaboration with researchers and engineers interested in space interferometry, high-angular-resolution astronomy, formation flying, metrology, receivers, correlation, imaging, and mission design.</p>
-
-      <!-- <p>To express interest, please contact the organisers or use the expression-of-interest form when available.</p> -->
-      <p>To join the team list, or to send a message to the team, please use the <a href="https://forms.gle/xJvVbRad5HXaho1y7" target="_blank">Space Array form</a>.</p>
-
-    </div>
-
-    <!-- <aside class="card"><h3>Placeholder contact</h3><p>Email: <a href="mailto:info@spacearray.org">info@spacearray.org</a></p><p>Expression-of-interest form: add link here.</p></aside> -->
-    <aside class="card"><h3>Contact</h3><p>Join the team list or send us a message: <a href="https://forms.gle/xJvVbRad5HXaho1y7" target="_blank">open the form</a>.</p><p>New sign-ups appear on the Team page after the team confirms them.</p></aside>
-
-  </section>
+  {sections.map((section) => {
+    const { main, aside } = sideBox(section);
+    return (
+      <section class="two-col section">
+        <div><Fragment set:html={main} /></div>
+        {aside && <aside class="card"><Fragment set:html={aside} /></aside>}
+      </section>
+    );
+  })}
 </main>
 
 </Layout>

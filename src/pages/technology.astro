@@ -1,17 +1,19 @@
 ---
+// The text of this page is in src/content/pages/technology.md.
 import Layout from "../layouts/Layout.astro";
+import { getEntry } from "astro:content";
+import { splitBefore, cards, lead, tidy } from "../lib/markdown.js";
+
+const page = await getEntry("pages", "technology");
+const { kicker, title } = page.data;
+const { before: intro, parts } = splitBefore(tidy(page.rendered.html), "h3");
 ---
 <Layout title="Technology · Space Array" active="technology.html">
 
 <main>
-  <section class="hero"><div class="kicker">Technology roadmap</div><h1>From enabling technologies to an operational array.</h1><p class="lead">The Space Array initiative connects science requirements to the technologies needed for formation-flying interferometry in space.</p></section>
+  <section class="hero"><div class="kicker">{kicker}</div><h1>{title}</h1><Fragment set:html={lead(intro)} /></section>
   <section class="grid">
-    <article class="card"><h3>Relative navigation</h3><p>GNSS, inter-satellite ranging, orbit determination, and baseline reconstruction.</p></article>
-    <article class="card"><h3>Time and frequency</h3><p>Clock stability, synchronization, phase transfer, and calibration architectures.</p></article>
-    <article class="card"><h3>Receivers</h3><p>Millimetre and sub-millimetre receiver technologies suitable for space operation.</p></article>
-    <article class="card"><h3>Data transport</h3><p>Optical links, onboard storage, compression, and downlink strategies.</p></article>
-    <article class="card"><h3>Correlation</h3><p>On-ground and distributed correlation architectures for long-baseline observations.</p></article>
-    <article class="card"><h3>Imaging</h3><p>Calibration, sparse arrays, dynamic imaging, and high-fidelity reconstruction.</p></article>
+    <Fragment set:html={cards(parts.join("\n"))} />
   </section>
 </main>
 
