@@ -1,0 +1,52 @@
+# Checks every pull request before it is merged.
+# It builds the site the same way as the deploy workflow, then checks that
+# every link between pages and every image points to a file that exists.
+# A green check on the pull request means all of this worked. A red cross
+# means something failed: click "Details" to see what.
+# It does not publish anything and cannot see repository settings, such as
+# the Pages "Source" setting.
+name: Check the site
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check the site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the files
+        uses: actions/checkout@v7.0.1
+      - name: Set up Node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22.23.4
+          cache: npm
+      - name: Run the Team script
+        run: python3 tools/team_from_sheet.py
+      - name: Install
+        run: npm ci
+      # Read the DOI lookups that the deploy keeps. A check never saves them.
+      - name: Read the saved DOI lookups
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: .cache
+          key: doi-lookups-${{ github.run_id }}
+          restore-keys: doi-lookups-
+      - name: Run the Publications script
+        run: python3 tools/publications_from_sheet.py
+      - name: Build
+        run: npm run build
+        env:
+          ASTRO_TELEMETRY_DISABLED: 1
+      - name: Check links and images
+        run: python3 tools/check_site.py
