@@ -18,13 +18,14 @@ Each page is one file in `src/pages/`. The menu, the page head and the footer ar
 | `src/pages/news.astro` | News |
 | `src/pages/contact.astro` | Contact |
 | `src/pages/publications.astro` | Publications (the list comes from the publications Sheet, see below) |
+| `src/pages/404.astro` | "Page not found". It also sends an address with a slash at the end (`/news/`) to the page (`/news`) |
 | `src/layouts/Layout.astro` | Head, menu and footer for all pages |
 | `public/styles.css` | Colors, fonts and layout for all pages |
 | `public/images/` | Images |
 
 Files in `public/` go online as they are. For example, `public/images/photo.jpg` is at `https://spacearray.org/images/photo.jpg`.
 
-The page addresses did not change. `src/pages/news.astro` is still at `https://spacearray.org/news.html`.
+Each page has a short address without ".html". `src/pages/news.astro` is at `https://spacearray.org/news`. Old links such as `https://spacearray.org/news.html` still open the same page, and the address bar then shows the short address. Link to pages by their short address, for example `/news`.
 
 ## How to change the text on a page
 
@@ -51,8 +52,8 @@ The last line of the file is `</Layout>`. Leave it as well.
 A new page needs a file and a menu link.
 
 1. Open a page in `src/pages/` on GitHub, for example `science.astro`, and copy all of its text.
-2. Go to the `src/pages/` folder. Click **Add file**, then **Create new file**. Give it a short name, for example `events.astro`, and paste the text. Its address is then `https://spacearray.org/events.html`.
-3. In the `<Layout ...>` line of the new file, change the title and set `active` to the new address:
+2. Go to the `src/pages/` folder. Click **Add file**, then **Create new file**. Give it a short name, for example `events.astro`, and paste the text. Its address is then `https://spacearray.org/events`.
+3. In the `<Layout ...>` line of the new file, change the title and set `active` to the file name with ".html" (it marks the page in the menu):
 
    ```astro
    <Layout title="Events · Space Array" active="events.html">
@@ -64,7 +65,7 @@ A new page needs a file and a menu link.
 7. In the menu (`<nav>`), copy one link line and change it to the new page:
 
    ```astro
-   <a class={active === "events.html" ? "active" : undefined} href={`${base}events.html`}>Events</a>
+   <a class={active === "events.html" ? "active" : undefined} href="/events">Events</a>
    ```
 
 8. Click **Commit changes** and choose **Commit directly to** your branch. Then open the pull request and merge it.
@@ -96,9 +97,9 @@ A news item with its own page shows a proper preview (title, summary and photo) 
 
 1. Put the photo in `public/images/`. Also add a copy cropped to 1200 x 630 pixels for the preview.
 2. Copy the example page in `src/pages/news/` and give the copy a short name, for example `my-news-item.astro`.
-3. Change the title, the summary (`description`, under 160 characters), `path`, `image`, `imageAlt` and the text.
-4. On the News page, link the item's title to `news/my-news-item.html`.
-5. After the merge, share `https://spacearray.org/news/my-news-item.html`, not the News page.
+3. Change the title, the summary (`description`, under 160 characters), `image`, `imageAlt` and the text.
+4. On the News page, link the item's title to `/news/my-news-item`.
+5. After the merge, share `https://spacearray.org/news/my-news-item`, not the News page.
 
 ## How to update the Team page
 
