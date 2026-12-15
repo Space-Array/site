@@ -1,7 +1,8 @@
 """Check the built site in dist/ for broken links and images.
 
 For every page in dist/, the script checks that each link to another page
-of the site, and each image, points to a file that exists. Links to other
+of the site, and each image, points to a file that exists. A short address
+such as /news counts as news.html, as on GitHub Pages. Links to other
 websites and email addresses are not checked. Addresses on
 https://spacearray.org (such as the share image of a news item) are checked
 too. It also checks that team.json, which the Team page reads, is a list of
@@ -90,6 +91,9 @@ def check_pages(problems):
             file = dist / path
             if file.is_dir():
                 file = file / "index.html"
+            # GitHub Pages serves the short address /news from news.html.
+            if not file.is_file() and not posixpath.splitext(path)[1]:
+                file = dist / (path + ".html")
             if not file.is_file():
                 is_image = tag in ("img", "source") or path.lower().endswith(IMAGE_TYPES)
                 kind = "image" if is_image else "link"
