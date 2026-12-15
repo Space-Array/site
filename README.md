@@ -184,6 +184,21 @@ A pull request (PR) is a proposed change. Nothing goes live until someone merges
 
 To undo a merged PR, open it and click **Revert**. GitHub creates a new PR that undoes the change.
 
+## Checks on pull requests
+
+Every pull request runs a check called **Check the site**. It shows near the bottom of the PR page, above the merge button. The check:
+
+- runs the Team and Publications scripts, as the deploy does,
+- builds the site with the same Node version as the deploy,
+- checks that every link between pages and every image points to a file that exists, including the share image of a news item,
+- checks that `public/team.json` is a list of people with a name, role, affiliation and interests.
+
+A green check means all of this worked. A red cross means something failed: click **Details**. The last lines name the page and the link, for example `index.html: link "scince.html" -- no such file`. Fix it in the same branch, and the check runs again.
+
+Links to other websites are not checked. The check also cannot see repository settings, such as the Pages "Source" setting.
+
+The workflow is `.github/workflows/check.yml`. The link check is `tools/check_site.py`.
+
 ## How to update the Publications page
 
 The Publications page updates by itself from the Sheet "Space Array: publications".
@@ -220,7 +235,7 @@ This is optional. You only need it to see a change before you open a PR.
 3. Run `npm run dev` and open http://localhost:4321 in a browser. When you save a file, the page updates.
 4. Press **Ctrl+C** to stop it. If it started in the background, run `npx astro dev stop`.
 
-To check that GitHub can build your change, run `npm run build`. It must end with `Complete!`. The built site is in `dist/`.
+To check that GitHub can build your change, run `npm run build`. It must end with `Complete!`. The built site is in `dist/`. Then run `python3 tools/check_site.py` to check its links and images, as the pull request check does.
 
 ## License
 
