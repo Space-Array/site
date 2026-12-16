@@ -166,7 +166,9 @@ The Team page updates by itself from the Sheet "Space Array: sign-ups and contac
 2. Set Status to "Approved". The Website tab then lists them, if they agreed to be on the website.
 3. The site rebuilds once a day (06:00 UTC) and adds them to the Team page. To update it at once, open the **Actions** tab, select "Deploy site to GitHub Pages", and click **Run workflow**.
 
-How it works: the deploy workflow runs `tools/team_from_sheet.py` before each build. The script reads the Website tab (published to the web as CSV, without emails or messages) and writes `public/team.json`, sorted by last name. If the Sheet cannot be read, the site keeps the `public/team.json` in the repository, so the Team page never goes empty.
+How it works: the deploy workflow runs `tools/team_from_sheet.py` before each build. The script reads the Website tab (published to the web as CSV, without emails or messages) and writes `public/team.json`, sorted by the Last name column of the Sign-ups tab. If the Sheet cannot be read, the site keeps the `public/team.json` in the repository, so the Team page never goes empty.
+
+If a person sorts under the wrong letter, fix their Last name cell on the Sign-ups tab. For a Spanish name, put both surnames there (First name "Guifré", Last name "Molera Calvés"), so the name sorts under the first surname.
 
 Do not edit `public/team.json` by hand. The next build overwrites it. The older script `tools/csv_to_json.py` (from the Microsoft Form export) is no longer needed.
 
