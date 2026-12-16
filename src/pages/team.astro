@@ -1,59 +1,40 @@
 ---
+// The text of this page is in src/content/pages/team.md.
+// The list of people comes from public/team.json (see the README).
 import Layout from "../layouts/Layout.astro";
+import { getEntry } from "astro:content";
+import { splitBefore, lead, tidy } from "../lib/markdown.js";
+
+const page = await getEntry("pages", "team");
+const { kicker, title, support = [] } = page.data;
+const { before: intro, parts: sections } = splitBefore(tidy(page.rendered.html), "h2");
 ---
 <Layout title="Team · Space Array" active="team.html">
 
 <main>
 
   <section class="hero">
-    <div class="kicker">People</div>
-    <h1>Team and contributors</h1>
-    <p class="lead">
-      This page lists core organisers, science leads, technology leads,
-      institutional contributors, and early-career researchers involved
-      in the initiative.
-    </p>
+    <div class="kicker">{kicker}</div>
+    <h1>{title}</h1>
+    <Fragment set:html={lead(intro)} />
   </section>
 
   <section class="card" id="team-list">
     <p>Loading team members...</p>
   </section>
 
-<section class="section">
-  <h2>Support and Contributions</h2>
-
-  <p class="lead">
-    The Space Array Initiative benefits from financial support,
-    in-kind contributions, facilities, computing resources,
-    and expert effort from organizations and individuals.
-  </p>
-
-  <div class="card">
-    <div class="kicker">2025-2026</div>
-    <h3>CNES</h3>
-    <p>
-      Support for Space Array science-roadmap activities.
-    </p>
-  </div>
-
-  <!-- <div class="card">
-    <div class="kicker">2025–2026</div>
-    <h3>Contributor / Organization</h3>
-    <p>
-      Support for SHARP mission-concept development and proposal preparation.
-    </p>
-  </div> -->
-
-  <!-- <div class="card">
-    <div class="kicker">2026–2027</div>
-    <h3>Contributor / Organization</h3>
-    <p>
-      In-kind support for workshops, simulations, technical studies,
-      community coordination, or engineering activities.
-    </p>
-  </div> -->
-
-</section>
+  {sections.map((section, i) => (
+    <section class="section">
+      <Fragment set:html={lead(section)} />
+      {i === sections.length - 1 && support.map((s) => (
+        <div class="card">
+          <div class="kicker">{s.years}</div>
+          <h3>{s.name}</h3>
+          <p>{s.text}</p>
+        </div>
+      ))}
+    </section>
+  ))}
 
 </main>
 

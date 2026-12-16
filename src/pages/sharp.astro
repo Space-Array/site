@@ -1,37 +1,40 @@
 ---
+// The text of this page is in src/content/pages/sharp.md.
 import Layout from "../layouts/Layout.astro";
+import { getEntry } from "astro:content";
+import { splitBefore, sideBox, lead, tidy } from "../lib/markdown.js";
+
+const page = await getEntry("pages", "sharp");
+const { kicker, title, image, imageAlt, caption } = page.data;
+const { before: intro, parts: sections } = splitBefore(tidy(page.rendered.html), "h2");
 ---
 <Layout title="SHARP · Space Array" active="sharp.html">
 
 <main>
-  <section class="hero"><div class="kicker">Candidate mission concept</div><h1>SHARP</h1><p class="lead">SHARP (Space-based High-resolution Array for Radio astronomy and Physics) is a proposed space-interferometry mission concept focused on ultra-high-resolution imaging of black holes and other compact astrophysical targets.</p></section>
+  <section class="hero"><div class="kicker">{kicker}</div><h1>{title}</h1><Fragment set:html={lead(intro)} /></section>
 
-
+{image && (
 <section class="proposal-hero">
-  <a href="images/ESA-proposal_.jpg" target="_blank">
-    <img src="images/ESA-proposal_.jpg"
-         alt="Cover page of the SHARP ESA proposal">
+  <a href={`images/${image}`} target="_blank">
+    <img src={`images/${image}`}
+         alt={imageAlt}>
   </a>
 
-  <p class="image-caption">
-    Cover page of the SHARP ESA M-class mission proposal.
-  </p>
+  {caption && <p class="image-caption">
+    {caption}
+  </p>}
 </section>
+)}
 
-  <section class="two-col section">
-    <div>
-      <h2>Role within the Space Array roadmap</h2>
-      <p>SHARP can be presented as a focused, scientifically compelling step toward the broader Space Array vision. It helps define the requirements, technologies, calibration strategies, and operational concepts needed for a future distributed observatory.</p>
-      <h3>Key themes</h3>
-      <ul class="clean">
-        <li>High-frequency space VLBI and black-hole imaging.</li>
-        <li>Precision baseline knowledge and orbit reconstruction.</li>
-        <li>Calibration using astronomical sources and supporting metrology.</li>
-        <li>Data handling, correlation, imaging, and science exploitation.</li>
-      </ul>
-    </div>
-    <aside class="card"><h3>Following content will be added later</h3><p>Mission summary, orbit concept, observing bands, expected angular resolution, target list, consortium information, proposal status, and links to public papers or presentations.</p></aside>
-  </section>
+  {sections.map((section) => {
+    const { main, aside } = sideBox(section);
+    return (
+      <section class="two-col section">
+        <div><Fragment set:html={main} /></div>
+        {aside && <aside class="card"><Fragment set:html={aside} /></aside>}
+      </section>
+    );
+  })}
 </main>
 
 </Layout>
